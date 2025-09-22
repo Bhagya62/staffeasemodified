@@ -161,3 +161,19 @@
   background-color: #fefefe;
   box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
+.feedbackSection {
+  margin-top: 30px;
+  padding: 20px;
+  border-top: 1px solid #ccc;
+}
+
+.feedbackForm textarea {
+  width: 100%;
+  height: 100px;
+  margin-top: 10px;
+}
+
+.feedbackMessage {
+  margin-top: 10px;
+  color: green;
+}

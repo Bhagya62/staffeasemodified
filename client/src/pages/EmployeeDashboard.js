@@ -1,3 +1,4 @@
+//EmployeeDashboard.js
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './EmployeeDashboard.css';
@@ -15,6 +16,9 @@ export default function EmployeeDashboard() {
 });
   const [leaveStatus, setLeaveStatus] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState('');
+const [feedbackMessage, setFeedbackMessage] = useState('');
+
 
   useEffect(() => {
     const fetchEmployee = async () => {
@@ -62,6 +66,30 @@ export default function EmployeeDashboard() {
     console.error('Error submitting leave request:', err);
   }
 };
+
+const submitFeedback = async (e) => {
+  e.preventDefault();
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await axios.post(
+  'http://localhost:5000/api/feedback/submit',
+  { message: feedback }, // ✅ use `message`
+  {
+    headers: {
+      Authorization: `Bearer ${token}` // ✅ token must be valid
+    }
+  }
+);
+
+    setFeedbackMessage('Thank you for your feedback!');
+    setFeedback('');
+  } catch (err) {
+    console.error('Error submitting feedback:', err);
+    setFeedbackMessage('Failed to submit feedback');
+  }
+};
+
 
 
   const fetchLeaveStatus = async () => {
@@ -195,6 +223,25 @@ export default function EmployeeDashboard() {
   </>
 )}
       </section>
+      <section className="feedbackSection">
+  <h2>Monthly Feedback</h2>
+  <form onSubmit={submitFeedback} className="feedbackForm">
+    <label>
+      How was your experience this month?
+      <textarea
+        name="feedback"
+        value={feedback}
+        onChange={(e) => setFeedback(e.target.value)}
+        required
+        className="textarea"
+        placeholder="Share your experience..."
+      />
+    </label>
+    <button type="submit" className="submitButton">Submit Feedback</button>
+    {feedbackMessage && <p className="feedbackMessage">{feedbackMessage}</p>}
+  </form>
+</section>
+
     </div>
   );
 }

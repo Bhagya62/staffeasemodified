@@ -5,6 +5,8 @@ import './HRLeaveManagement.css'; // Create this file based on your styling patt
 export default function HRLeaveManagement() {
   const [leaveRequests, setLeaveRequests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [aiSuggestions, setAiSuggestions] = useState({});
+
 
   const fetchLeaveRequests = async () => {
     try {
@@ -31,6 +33,33 @@ export default function HRLeaveManagement() {
       console.error(err);
     }
   };
+  
+const generateAISuggestions = (requestId, request) => {
+  const requestMonth = new Date(request.fromDate).getMonth();
+  const requestYear = new Date(request.fromDate).getFullYear();
+
+  // Count how many APPROVED leaves this employee has in THAT MONTH
+  const employeeLeavesThisMonth = leaveRequests.filter((r) => {
+    const leaveDate = new Date(r.fromDate);
+    return (
+      r.email === request.email &&
+      r.status === 'Approved' &&
+      leaveDate.getMonth() === requestMonth &&
+      leaveDate.getFullYear() === requestYear
+    );
+  });
+
+  const decision = employeeLeavesThisMonth.length < 2 ? 'Approve' : 'Reject';
+
+  setAiSuggestions((prev) => ({
+    ...prev,
+    [requestId]: decision,
+  }));
+};
+
+
+
+
 
   useEffect(() => {
     fetchLeaveRequests();
@@ -57,11 +86,42 @@ export default function HRLeaveManagement() {
               <p>Status: <span className={`status ${request.status.toLowerCase()}`}>{request.status}</span></p>
 
               {request.status === 'Pending' && (
-                <div className="action-buttons">
-                  <button className="approve" onClick={() => handleDecision(request._id, 'Approved')}>Approve</button>
-                  <button className="reject" onClick={() => handleDecision(request._id, 'Rejected')}>Reject</button>
-                </div>
-              )}
+  <>
+    {/* === Show AI Suggestion if available === */}
+   {aiSuggestions[request._id] && (
+  <p
+    className={`ai-suggestion ${
+      aiSuggestions[request._id] === 'Approve' ? 'suggest-approve' : 'suggest-reject'
+    }`}
+  >
+    <strong>AI Suggests:</strong> {aiSuggestions[request._id]}
+  </p>
+)}
+
+    <div className="action-buttons">
+     <button
+  className="ai-decision-btn"
+  disabled={!!aiSuggestions[request._id]}
+  onClick={() => generateAISuggestions(request._id, request)}
+>
+  Use AI to Suggest
+</button>
+      <button
+        className="approve"
+        onClick={() => handleDecision(request._id, 'Approved')}
+      >
+        Approve
+      </button>
+      <button
+        className="reject"
+        onClick={() => handleDecision(request._id, 'Rejected')}
+      >
+        Reject
+      </button>
+    </div>
+  </>
+)}
+
             </li>
           ))}
         </ul>
